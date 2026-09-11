@@ -99,7 +99,7 @@ function Wardrobe() {
     <AppShell>
       <PageHeader
         title="My Wardrobe"
-        subtitle={`${items.length} piece${items.length === 1 ? "" : "s"} in your digital closet`}
+        description={`${items.length} piece${items.length === 1 ? "" : "s"} in your digital closet`}
         action={
           <Button asChild>
             <Link to="/add">

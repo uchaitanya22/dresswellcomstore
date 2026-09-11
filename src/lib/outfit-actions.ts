@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId } from "./data";
 import type { ScoredOutfit, StylistRequest } from "./stylist";
+import type { Json } from "@/integrations/supabase/types";
 
 export async function persistOutfit(outfit: ScoredOutfit, req: StylistRequest): Promise<string> {
   const uid = await currentUserId();

@@ -104,7 +104,7 @@ function SavedPage() {
 
   return (
     <AppShell>
-      <PageHeader title="Saved outfits & history" subtitle="Your bookmarks and every suggestion you rated." />
+      <PageHeader title="Saved outfits & history" description="Your bookmarks and every suggestion you rated." />
 
       <h2 className="font-display mb-3 text-xl">Saved</h2>
       {savedOutfits.length === 0 ? (

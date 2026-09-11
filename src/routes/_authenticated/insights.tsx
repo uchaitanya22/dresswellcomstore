@@ -70,7 +70,7 @@ function Insights() {
 
   return (
     <AppShell>
-      <PageHeader title="Wardrobe insights" subtitle="What your closet covers — and what it's missing." />
+      <PageHeader title="Wardrobe insights" description="What your closet covers — and what it's missing." />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Total items" value={items.length} />
