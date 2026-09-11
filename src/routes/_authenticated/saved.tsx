@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/saved")({
       { property: "og:description", content: "Your bookmarked outfits and the history of every suggestion you rated." },
     ],
   }),
-  component: SavedPage;
+  component: SavedPage,
 });
 
 function Thumb({ item }: { item: ClothingItem | undefined }) {
