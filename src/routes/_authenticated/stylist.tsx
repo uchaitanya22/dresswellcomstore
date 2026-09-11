@@ -94,6 +94,75 @@ function Stylist() {
   );
   const visible = outfits.slice(offset, offset + 3);
 
+  const [refinements, setRefinements] = useState<Record<string, OutfitRefinement>>({});
+  const [refining, setRefining] = useState(false);
+  const callRefine = useServerFn(refineOutfits);
+
+  async function describeOutfit(o: ScoredOutfit) {
+    const entries: [string, ScoredOutfit["top"] | undefined][] = [
+      ["Top", o.top],
+      ["Bottom", o.bottom],
+      ["Footwear", o.footwear],
+      ["Outerwear", o.outerwear],
+    ];
+    const pieces = [];
+    for (const [role, item] of entries) {
+      if (!item) continue;
+      pieces.push({
+        role,
+        name: item.name,
+        details: [
+          item.category,
+          item.primary_color,
+          item.secondary_color,
+          item.pattern,
+          item.style,
+          (item.season ?? []).join("/"),
+        ]
+          .filter(Boolean)
+          .join(", "),
+        imageUrl: await resolveImageUrl(item.image_url),
+      });
+    }
+    return { key: o.key, ruleScore: o.score, pieces };
+  }
+
+  async function refineWithAi() {
+    if (visible.length === 0) return;
+    setRefining(true);
+    try {
+      const candidates = await Promise.all(visible.map(describeOutfit));
+      const preferences = [
+        profile?.preferred_styles?.length ? `likes ${profile.preferred_styles.join(", ")}` : "",
+        profile?.favorite_colors?.length ? `favourite colours ${profile.favorite_colors.join(", ")}` : "",
+        profile?.avoided_colors?.length ? `avoids ${profile.avoided_colors.join(", ")}` : "",
+      ]
+        .filter(Boolean)
+        .join("; ") || "no stated preferences";
+
+      const result = await callRefine({
+        data: { occasion, style, weather, preferences, candidates },
+      });
+      if (!result.length) {
+        toast.error("The stylist could not review these outfits — try again.");
+        return;
+      }
+      setRefinements((prev) => {
+        const next = { ...prev };
+        for (const r of result) {
+          next[r.key] = { adjustment: r.adjustment, verdict: r.verdict, tip: r.tip };
+        }
+        return next;
+      });
+      toast.success("Stylist reviewed your photos");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Stylist review failed");
+    } finally {
+      setRefining(false);
+    }
+  }
+
+
   async function ensureId(key: string, index: number) {
     const existing = status[key]?.id;
     if (existing) return existing;
