@@ -39,6 +39,12 @@ function Row({ label, points, max, reason }: { label: string; points: number; ma
   );
 }
 
+export interface OutfitRefinement {
+  adjustment: number;
+  verdict: string;
+  tip: string;
+}
+
 export function OutfitCard({
   outfit,
   onLike,
@@ -46,6 +52,7 @@ export function OutfitCard({
   onSave,
   feedback,
   saved,
+  refinement,
 }: {
   outfit: ScoredOutfit;
   onLike?: () => void;
@@ -53,25 +60,46 @@ export function OutfitCard({
   onSave?: () => void;
   feedback?: "like" | "dislike" | null;
   saved?: boolean;
+  refinement?: OutfitRefinement | null;
 }) {
   const b = outfit.breakdown;
+  const finalScore = refinement
+    ? Math.max(0, Math.min(100, outfit.score + refinement.adjustment))
+    : outfit.score;
   return (
     <Card className="overflow-hidden p-5">
       <div className="flex items-center justify-between">
-        <p className="text-eyebrow text-gold">Suggested outfit</p>
+        <p className="text-eyebrow text-gold">
+          {refinement ? "Stylist-reviewed outfit" : "Suggested outfit"}
+        </p>
         <span
           className={cn(
             "rounded-full px-3 py-1 text-sm font-semibold tabular-nums",
-            outfit.score >= 80
+            finalScore >= 80
               ? "bg-gold text-gold-foreground"
-              : outfit.score >= 60
+              : finalScore >= 60
                 ? "bg-accent text-accent-foreground"
                 : "bg-muted text-muted-foreground",
           )}
         >
-          {outfit.score}/100
+          {finalScore}/100
         </span>
       </div>
+
+      {refinement && (
+        <div className="mt-3 rounded-md border border-gold/40 bg-gold/10 px-4 py-3">
+          <p className="text-eyebrow text-gold">Stylist review of your photos</p>
+          <p className="mt-1 text-sm">{refinement.verdict}</p>
+          {refinement.tip && (
+            <p className="mt-1 text-sm text-muted-foreground">Try this: {refinement.tip}</p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+            Rule score {outfit.score} · stylist adjustment{" "}
+            {refinement.adjustment > 0 ? "+" : ""}
+            {refinement.adjustment}
+          </p>
+        </div>
+      )}
 
       <div
         className={cn(
