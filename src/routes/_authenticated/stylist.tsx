@@ -165,7 +165,7 @@ function Stylist() {
                 key={o.key}
                 outfit={o}
                 feedback={status[o.key]?.feedback ?? null}
-                saved={status[o.key]?.saved}
+                saved={status[o.key]?.saved ?? false}
                 onLike={() => handleRate(o.key, i, "like")}
                 onDislike={() => handleRate(o.key, i, "dislike")}
                 onSave={() => handleSave(o.key, i)}
