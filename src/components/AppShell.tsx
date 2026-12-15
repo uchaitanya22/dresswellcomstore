@@ -49,21 +49,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </nav>
           <button
-            className="md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-md transition-colors hover:bg-accent md:hidden"
             aria-label="Toggle menu"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
         {open && (
-          <nav className="border-t border-border/70 px-4 pb-4 md:hidden">
+          <nav id="mobile-navigation" className="border-t border-border/70 px-4 pb-4 md:hidden">
             {NAV.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
                 onClick={() => setOpen(false)}
-                className="block rounded-md px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="block min-h-11 rounded-md px-3 py-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
                 activeProps={{ className: "bg-accent text-foreground" }}
               >
                 {n.label}
@@ -75,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
         )}
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:py-8">{children}</main>
     </div>
   );
 }
@@ -92,8 +94,8 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
+    <div className="mb-6 grid grid-cols-1 items-end gap-4 sm:mb-8 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0">
         {eyebrow && <p className="text-eyebrow text-gold">{eyebrow}</p>}
         <h1 className="mt-1 text-3xl md:text-4xl">{title}</h1>
         {description && <p className="mt-2 max-w-xl text-muted-foreground">{description}</p>}

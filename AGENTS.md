@@ -1,3 +1,6 @@
+Client-side clothing photo processing belongs in src/lib and runs before the existing private upload flow.
+Shared route transitions and reusable loading placeholders belong in the root shell and src/components.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting

@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Camera, Images } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { currentUserId, uploadClothingImage } from "@/lib/data";
+import { compressClothingImage } from "@/lib/image-compression";
 import {
   CATEGORIES,
   COLORS,
@@ -73,6 +75,9 @@ function TagPicker({
 
 function AddClothing() {
   const navigate = useNavigate();
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("t-shirt");
   const [subcategory, setSubcategory] = useState("");
@@ -86,11 +91,31 @@ function AddClothing() {
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => () => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+  }, []);
+
   function pickFile(f: File | null) {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setPhotoError("Please choose an image file for your clothing photo.");
+      return;
+    }
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const nextPreview = URL.createObjectURL(f);
+    previewUrlRef.current = nextPreview;
     setFile(f);
-    setPreview(f ? URL.createObjectURL(f) : null);
+    setPreview(nextPreview);
+    setPhotoError(null);
+  }
+
+  function handlePhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const selected = event.currentTarget.files?.[0] ?? null;
+    event.currentTarget.value = "";
+    pickFile(selected);
   }
 
   async function submit(e: React.FormEvent) {
@@ -98,7 +123,26 @@ function AddClothing() {
     setSaving(true);
     try {
       const uid = await currentUserId();
-      const image_url = file ? await uploadClothingImage(file) : null;
+      let image_url: string | null = null;
+      if (file) {
+        let compressedPhoto: File;
+        try {
+          compressedPhoto = await compressClothingImage(file);
+        } catch {
+          const message = "We couldn't prepare that photo. Try choosing a different image.";
+          setPhotoError(message);
+          toast.error(message);
+          return;
+        }
+        try {
+          image_url = await uploadClothingImage(compressedPhoto);
+        } catch {
+          const message = "We couldn't upload that photo. Check your connection and try again.";
+          setPhotoError(message);
+          toast.error(message);
+          return;
+        }
+      }
       const { error } = await supabase.from("clothing_items").insert({
         user_id: uid,
         name,
@@ -118,7 +162,7 @@ function AddClothing() {
       toast.success(`${name} added to your wardrobe`);
       navigate({ to: "/wardrobe" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save the item");
+      toast.error(err instanceof Error ? err.message : "Could not save the item. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -132,24 +176,45 @@ function AddClothing() {
         description="The more detail you give, the smarter your outfit scores get."
       />
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <Card className="h-fit p-5">
+        <Card className="h-fit min-w-0 p-4 sm:p-5">
           <Label htmlFor="photo">Photo</Label>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => cameraInputRef.current?.click()}>
+              <Camera className="h-4 w-4" /> Take Photo
+            </Button>
+            <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => galleryInputRef.current?.click()}>
+              <Images className="h-4 w-4" /> Choose from Gallery
+            </Button>
+          </div>
           <div className="mt-3 overflow-hidden rounded-md border border-dashed border-border">
             {preview ? (
-              <img src={preview} alt="Preview" className="aspect-[3/4] w-full object-cover" />
+              <img src={preview} alt="Clothing photo preview" className="aspect-[3/4] w-full object-cover" />
             ) : (
               <div className="flex aspect-[3/4] items-center justify-center text-sm text-muted-foreground">
                 No photo yet
               </div>
             )}
           </div>
-          <Input
-            id="photo"
+          <input
+            ref={cameraInputRef}
             type="file"
             accept="image/*"
-            className="mt-3"
-            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+            capture="environment"
+            aria-label="Take Photo"
+            className="sr-only"
+            onChange={handlePhotoChange}
+            onCancel={() => setPhotoError("No photo was captured. If camera access was denied, allow it in your browser settings or choose a photo from your gallery.")}
           />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/*"
+            aria-label="Choose from Gallery"
+            className="sr-only"
+            onChange={handlePhotoChange}
+            onCancel={() => setPhotoError("No photo was selected. You can try again whenever you're ready.")}
+          />
+          {photoError && <p role="alert" className="mt-3 text-sm text-destructive">{photoError}</p>}
         </Card>
 
         <Card className="space-y-5 p-5">
