@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -34,6 +34,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           brand?: string | null
           category: string
@@ -82,6 +83,7 @@ export type Database = {
           outfit_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feedback: string
@@ -109,7 +111,7 @@ export type Database = {
       outfits: {
         Row: {
           bottom_id: string | null
-          breakdown: Json
+          breakdown: NonNullable<Json>
           created_at: string
           footwear_id: string | null
           id: string
@@ -121,9 +123,10 @@ export type Database = {
           user_id: string
           weather: string | null
         }
+        ComputedFields: never
         Insert: {
           bottom_id?: string | null
-          breakdown?: Json
+          breakdown?: NonNullable<Json>
           created_at?: string
           footwear_id?: string | null
           id?: string
@@ -137,7 +140,7 @@ export type Database = {
         }
         Update: {
           bottom_id?: string | null
-          breakdown?: Json
+          breakdown?: NonNullable<Json>
           created_at?: string
           footwear_id?: string | null
           id?: string
@@ -192,6 +195,7 @@ export type Database = {
           preferred_occasions: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avoided_colors?: string[]
           created_at?: string
@@ -224,6 +228,7 @@ export type Database = {
           outfit_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
