@@ -195,7 +195,7 @@ function AddClothing() {
               </div>
             )}
           </div>
-          <input
+                    <input
             ref={cameraInputRef}
             type="file"
             accept="image/*"
@@ -203,7 +203,6 @@ function AddClothing() {
             aria-label="Take Photo"
             className="sr-only"
             onChange={handlePhotoChange}
-            onCancel={() => setPhotoError("No photo was captured. If camera access was denied, allow it in your browser settings or choose a photo from your gallery.")}
           />
           <input
             ref={galleryInputRef}
@@ -212,7 +211,6 @@ function AddClothing() {
             aria-label="Choose from Gallery"
             className="sr-only"
             onChange={handlePhotoChange}
-            onCancel={() => setPhotoError("No photo was selected. You can try again whenever you're ready.")}
           />
           {photoError && <p role="alert" className="mt-3 text-sm text-destructive">{photoError}</p>}
         </Card>
