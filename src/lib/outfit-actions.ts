@@ -15,7 +15,7 @@ export async function persistOutfit(outfit: ScoredOutfit, req: StylistRequest): 
     style: req.style,
     weather: req.weather,
     score: outfit.score,
-    breakdown: outfit.breakdown as unknown as Json,
+    breakdown: outfit.breakdown as unknown as NonNullable<Json>,
   };
   const { data, error } = await supabase.from("outfits").insert(payload).select("id").single();
   if (error) throw error;

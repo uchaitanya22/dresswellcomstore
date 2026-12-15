@@ -133,7 +133,7 @@ function Stylist() {
     try {
       const candidates = await Promise.all(visible.map(describeOutfit));
       const preferences = [
-        profile?.preferred_styles?.length ? `likes ${profile.preferred_styles.join(", ")}` : "",
+        profile?.favorite_styles?.length ? `likes ${profile.favorite_styles.join(", ")}` : "",
         profile?.favorite_colors?.length ? `favourite colours ${profile.favorite_colors.join(", ")}` : "",
         profile?.avoided_colors?.length ? `avoids ${profile.avoided_colors.join(", ")}` : "",
       ]
