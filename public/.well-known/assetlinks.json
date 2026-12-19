@@ -1,12 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "app.lovable.dresswellcomstore.twa",
-      "sha256_cert_fingerprints": [
-        "65:CE:87:91:DA:20:5A:76:B0:88:67:65:2D:6B:F9:58:9B:8E:F1:FC:6F:C2:A0:8B:CE:12:B5:9A:00:CF:F7:44"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.workers.uchaitanya2007.dresswellcomstore.twa",
+        "sha256_cert_fingerprints": ["94:55:7F:CA:D8:06:41:CB:4A:B9:52:75:1C:38:FB:58:B4:C8:6C:7B:5D:95:E8:82:55:C1:F6:F6:E7:91:AC:92"]
+      }
+    }]
