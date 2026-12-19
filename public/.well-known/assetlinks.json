@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.lovable.dresswellcomstore.twa",
+      "sha256_cert_fingerprints": [
+        "65:CE:87:91:DA:20:5A:76:B0:88:67:65:2D:6B:F9:58:9B:8E:F1:FC:6F:C2:A0:8B:CE:12:B5:9A:00:CF:F7:44"
+      ]
+    }
+  }
+]
